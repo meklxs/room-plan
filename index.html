@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Перестановка однушки</title>
+<meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="Перестановка однушки">
+<meta property="og:description" content="Варианты расстановки в 3D и на плане, порядок переезда и смета">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;650&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f1c21);--ink:light-dark(#29252b,#f1ebe9);--soft:light-dark(#645c64,#b9adb1);--rose:light-dark(#d3bdb9,#4a3b40);--line:light-dark(#d9d0ce,#463e45);--gr:#312d35;--air:light-dark(#1f78b4,#7cc4f0);--bad:light-dark(#b3261e,#ff9a8f);--item:light-dark(#e6dcd7,#3b343b);--move:light-dark(#b98f88,#a5766f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Onest,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(32px,5vw,68px) max(5vw,16px)}.in{max-width:1180px;margin:auto}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.05;font-weight:650;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,36px);line-height:1.12;font-weight:650;margin:0 0 12px;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:19px;line-height:1.3;font-weight:650;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}.soft{color:var(--soft)}
+.hero{background:var(--rose);padding-top:clamp(24px,3vw,44px)}
+.stage{position:relative;height:clamp(400px,60vh,620px);background:#bfa5a1;border-radius:14px;overflow:hidden;margin-top:20px;touch-action:pan-y;cursor:grab}
+.stage canvas{display:block;width:100%;height:100%}
+.tag{position:absolute;left:0;top:0;font-size:13px;font-weight:500;line-height:1;padding:6px 9px;border-radius:20px;background:#29252be8;color:#fff;white-space:nowrap;pointer-events:none}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.seg{display:flex;background:var(--bg);border-radius:12px;padding:4px}
+button{font:500 16px Onest,system-ui,sans-serif;min-height:44px;padding:0 18px;border:0;border-radius:9px;background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible{outline:3px solid var(--air);outline-offset:2px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 48px}
+figure{margin:0}figcaption{margin-top:6px}svg{display:block;width:100%;height:auto}svg text{font:500 17px Onest,system-ui,sans-serif;fill:var(--ink)}
+.no{list-style:none;margin:22px 0 0;padding:0}.no li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px 28px;padding:14px 0;border-top:1px solid var(--line)}
+#ss{flex-wrap:wrap}.vars h3:not(:first-child){margin-top:22px}
+@media(max-width:640px){button{padding:0 13px}.stage{height:330px}.no li{grid-template-columns:minmax(0,1fr)}}
+.dark{background:var(--gr);color:#f4eeec}.dark .soft{color:#c5b9bd}
+.sw{display:flex;margin:22px 0 0;border-radius:12px;overflow:hidden}.sw div{flex:1;min-height:104px;padding:12px;font-size:13px;line-height:1.3;display:flex;align-items:end;color:#29252b}
+@media(max-width:640px){.sw{flex-wrap:wrap}.sw div{flex:1 0 33%;min-height:76px}}
+.zones{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:36px 44px;margin-top:26px}
+.zones ul,.plain{margin:0;padding-left:19px}.zones li,.plain li,ol li{margin-bottom:9px}
+.buy{list-style:none;margin:0;padding:0}.buy li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 20px;padding:11px 0;border-top:1px solid var(--line)}.buy small{grid-column:1/-1;color:var(--soft);font-size:14px}.buy b{font-variant-numeric:tabular-nums;font-weight:650}
+.sum{font-size:clamp(32px,4vw,46px);font-weight:650;line-height:1.1;letter-spacing:-.02em}
+.steps{padding-left:22px;margin:0}
+</style></head><body>
+
+<section class="band hero"><div class="in">
+<h1>Шкаф к тонкой стене, кровать подальше от неё</h1>
+<p>Стену в подъезд закрывает шкаф с одеждой и стеллажи. Кровать встаёт у правой стены с подходом и тумбочкой с каждой стороны, диван под кондиционером, телевизор на консоли.</p>
+<div class="stage" id="stage" tabindex="0" role="img" aria-label="Трёхмерная модель комнаты с вариантами перестановки. Стрелки влево и вправо вращают вид."></div>
+<div class="ctl"><div class="seg" id="ss"><button id="s-a" aria-pressed="false">Сейчас</button><button id="s-n" aria-pressed="true">Лучший</button><button id="s-v" aria-pressed="false">Кровать в нише</button><button id="s-b" aria-pressed="false">Минимум</button></div>
+<div class="seg"><button id="v0" aria-pressed="false">На окно</button><button id="v1" aria-pressed="true">На нишу</button></div></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>План и три варианта</h2>
+<p>План показывает вариант, выбранный кнопками над этим разделом. Размеры сняты с вашей схемы, погрешность 5–10 см. Числа справа и у кровати указаны в сантиметрах, стол, тумбочки и телевизор оценены по фото.</p>
+<div class="two" style="margin-top:22px"><figure><svg id="pl" role="img" aria-label="План комнаты"></svg><figcaption id="cap"></figcaption></figure>
+<div class="vars">
+<h3>Лучший: шкаф к тёмной стене</h3><ul class="plain"><li>К кровати подходят с двух сторон: 45 см у дивана и 55 см у шкафа, две тумбочки.</li><li>Кровать отъезжает от подъезда на 1,2 м: подушки окажутся в 1,6–2,4 м от стены, а у самой стены встанут одежда и книги.</li><li>Кондиционер открыт полностью, телевизор видно с дивана и с обеих подушек.</li><li>Минусы: кровать стоит в комнате, а не в нише; у шкафа тесновато, открытая створка занимает 43 см из 55; шкаф должен пройти под пониженный потолок.</li><li>Кондиционер дует вдоль правой стены к подушкам. Жалюзи направить вверх и к центру комнаты.</li></ul>
+<h3>Кровать в нише, шкаф поперёк комнаты</h3><ul class="plain"><li>Уютная отдельная спальня, подход с двух сторон примерно по 47 см.</li><li>Но изголовье прямо у стены в подъезд: слышно будет сильнее всего и вам, и вас.</li><li>Шкаф стоит без стены сзади, его обязательно крепить боком. Телевизор видно только с одной подушки.</li></ul>
+<h3>Минимум: поменять шкаф и диван</h3><ul class="plain"><li>Самый быстрый вариант, кондиционер открыт.</li><li>Но подход к кровати остаётся с одной стороны, а тонкая стена ничем не закрыта.</li></ul>
+</div></div>
+</div></section>
+
+<section class="band dark"><div class="in">
+<h2>Что делать с шумом из подъезда</h2>
+<p>Мебель у стены может немного смягчить звук, но не уберёт его. Сильнее помогает отдельная обшивка с ватой, а это ремонт и решение хозяина. Поэтому сначала найдите, где звук проходит сильнее.</p>
+<div class="two" style="margin-top:22px">
+<div><h3>Проверка на 5 минут, бесплатно</h3><ol class="steps"><li>Включите на колонке разговорный подкаст у кровати на обычной громкости.</li><li>Выйдите в подъезд, закройте дверь и послушайте у двери, потом у тёмной стены.</li><li>Громче у двери: начните с уплотнителя. Громче у стены: ставьте к ней шкаф.</li></ol></div>
+<div><h3>По порядку пользы</h3><ul class="plain"><li><b>Входная дверь.</b> Уплотнитель по контуру и щётка на порог. Через щели речь часто проходит легче, чем через стену.</li><li><b>Шкаф с одеждой.</b> Плотно забить, поставить почти вплотную к стене.</li><li><b>Стеллажи рядом.</b> Книги и закрытые коробки с тканью. Пустые полки не помогают.</li><li><b>Колонка подальше от этой стены.</b> На тумбочке между диваном и кроватью она слышна в обеих зонах и меньше гудит в подъезд.</li><li><b>Розетка в тёмной стене.</b> Если она сквозная, звук идёт и через неё. Вскрывать и герметизировать только электрику.</li></ul></div>
+</div></div></section>
+
+<section class="band" style="background:var(--rose)"><div class="in two">
+<div><h2>Измерьте до перестановки</h2>
+<ul class="plain">
+<li><b>Высота шкафа и пониженного потолка в нише.</b> Решающий замер. Шкаф должен быть ниже хотя бы на 2–3 см. Если мешает карниз сверху, узнайте, снимается ли он.</li>
+<li><b>Кровать снаружи, вместе с каркасом.</b> Подходит до 170 × 210 см: тогда с каждой стороны остаётся по 45 см. На схеме, похоже, размер матраса.</li>
+<li><b>Диван + ширина кровати + глубина шкафа:</b> до 427 см в сумме. По схеме 416.</li>
+<li><b>Тумбочки:</b> ширина до 40 см. Я понял, что вторая стоит между шкафом и диваном.</li>
+<li><b>Разложенный диван.</b> Он выдвинется к балконной двери, она может открываться не полностью.</li>
+<li><b>Ножки телевизора и длина консоли.</b> Заодно проверьте, есть ли там розетка.</li>
+</ul></div>
+<div><h2>В каком порядке</h2>
+<ol class="steps">
+<li>Ещё раз сверить рулеткой высоту шкафа и потолка в нише. Если вдруг не проходит, есть вариант «Кровать в нише».</li>
+<li>Освободить пол: ненужное на лоджию, коробки, кресло и стеллаж на кухню, ковёр скатать. Телевизор перенести на консоль, его тумбу убрать.</li>
+<li>Диван временно поставить под окно, вдоль него, правее рабочего стола. Дверь на лоджию закрыть.</li>
+<li>С кровати снять матрас. Каркас выдвинуть из ниши к окну и сдвинуть влево, к прихожей. Проход в прихожую на это время закроется.</li>
+<li>Пустой шкаф вдвоём на войлоке провезти вдоль правой стены в нишу: там останется коридор около 1,3 м. В нише развернуть спиной к тёмной стене и задвинуть в левый угол. Не наклонять.</li>
+<li>Закрепить шкаф уголком, если хозяин разрешит. Стена тонкая, крепёж подбирайте под её материал.</li>
+<li>Кровать вернуть вправо, изголовьем к правой стене, в 55 см от шкафа. Затем диван под кондиционер, 20 см до стены.</li>
+<li>Поставить стеллаж справа от шкафа, потом тумбочки. Коробки разбирать сразу в шкаф.</li>
+</ol></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Лоджия вместо кладовки</h2>
+<p>По схеме это около 6 м в длину и почти метр в глубину. Поставьте узкий металлический стеллаж глубиной 30–40 см к одному торцу, тогда у двери и окон останется проход.</p>
+<ul class="no">
+<li><b>Можно вынести</b><span>Чёрную тумбу из-под телевизора, пустой чемодан, коробку от телевизора, инструменты, посуду и декор, которым не пользуетесь, новогоднее после праздников. Всё в закрытых пластиковых контейнерах.</span></li>
+<li><b>Не стоит</b><span>Одежду, постель, книги, технику и шкаф: без отопления они отсыреют. Не перегружайте одно место тяжёлым.</span></li>
+<li><b>Оставить в комнате</b><span>Одежда в шкаф: она же глушит стену. Книги и текстиль в стеллажи у той же стены. Редкое в две одинаковые коробки на нижние полки.</span></li>
+</ul></div></section>
+
+<section class="band dark"><div class="in">
+<h2>Стиль: тёплый минимализм с графитом</h2>
+<p>Тёмная стена почти скроется за мебелью, и это нормально: шкаф такого же цвета сольётся с ней в одну тёмную нишу, а кровать станет светлым центром комнаты. Акцентами останутся шторы, арочное зеркало, консоль на светлых ножках и плющ.</p>
+<div class="sw" id="sw"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Что изменить в каждой зоне</h2>
+<div class="zones" id="z"></div>
+</div></section>
+
+<section class="band" style="background:var(--rose)"><div class="in">
+<h2>Смета</h2>
+<p>Это мои ориентиры, сколько стоит закладывать на вещь, а не цены из магазинов. Перестановка и разбор вещей ничего не стоят, начните с них.</p>
+<div class="two" style="margin-top:22px"><div><h3>Сначала: самый заметный эффект</h3><ul class="buy" id="m0"></ul></div><div><h3>Потом, если захочется</h3><ul class="buy" id="m1"></ul></div></div>
+<p style="margin-top:24px"><span class="sum" id="tot"></span><br>за оба списка</p>
+</div></section>
+
+<section class="band"><div class="in two">
+<div><h2>Что не покупать</h2><ul class="plain">
+<li><b>Шторы.</b> Ваши тёмные работают в паре со стеной.</li>
+<li><b>Зеркало.</b> Их уже два: арочное и в дверце шкафа.</li>
+<li><b>Акустический поролон.</b> Он убирает эхо внутри комнаты, но почти не задерживает звук через стену.</li>
+<li><b>Вазу, подушки, ковёр.</b> Всё есть и подходит.</li>
+<li><b>Ещё мелкий декор.</b> Его и так больше, чем нужно.</li></ul></div>
+<div><h2>Только с согласия хозяина</h2><ul class="plain">
+<li>Крепление шкафа к стене и обшивка тонкой стены. Если шум мешает, предложите хозяину разделить расходы.</li>
+<li>Плёнка на тёмные нижние фасады кухни. Сначала проверьте на незаметном месте, снимается ли она без следов.</li>
+<li>Снятие наклеек со стены, если они хозяйские, и любые отверстия в стенах.</li></ul>
+</div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+/*GEO*/
+// метры; x от левой стены квартиры, y от стены с окнами. [x,y,поворот]
+// a сейчас, n шкаф к тонкой стене, v кровать в нише, b минимум
+const ST=['a','n','v','b'];
+const ROOM=[[2.13,0],[5.96,0],[5.96,5.37],[3.41,5.37],[3.41,3.57],[2.13,3.57]];
+const DOOR={x0:3.99,hinge:4.77,len:.78}, HALL=[2.32,3.21], ARCH=[.99,1.97], AC={x:4.99,w:.85}, RAD={x:4.93,y:0,w:.6,d:.13};
+const IT={
+ sofa:{n:'Диван',w:.97,d:1.91,a:[4.99,1.73],n_:[4.99,.2],v:[4.99,.2],b:[4.99,.24]},
+ ward:{n:'Шкаф',w:.65,d:1.30,a:[5.31,.04],n_:[3.44,4.71,-1],v:[4.66,2.13,1],b:[5.31,2.25]},
+ bed:{n:'Кровать',w:2,d:1.6,a:[3.96,3.77],n_:[3.96,2.56],v:[3.885,3.37,-1],b:[3.96,3.77]},
+ shelf:{n:'',w:.3,d:.6,a:[3.43,4.74],n_:[4.75,5.06,1],v:[4.34,2.16],b:[3.43,4.74]},
+ sh2:{n:'',w:.3,d:.6,a:null,n_:[5.355,5.06,1],v:null,b:null},
+ n1:{n:'',w:.4,d:.4,a:null,n_:[5.54,2.135],v:[3.44,4.94],b:null},
+ n2:{n:'',w:.4,d:.36,a:[5.54,1.355],n_:[5.54,4.18],v:[5.53,4.98],b:null},
+ desk:{n:'Стол',w:.58,d:.94,a:[2.14,.03]},
+ chair:{n:'',w:.48,d:.48,a:[2.76,.27]},
+ cons:{n:'',w:.3,d:.93,a:[2.15,2.03]},
+ mirr:{n:'',w:.3,d:.4,a:[2.15,3.03]}};
+for(const k in IT){const o=IT[k];if(k=='desk'||k=='chair'||k=='cons'||k=='mirr')for(const s of ST)o[s=='n'?'n_':s]=o.a}
+const at=(o,s)=>o[s=='n'?'n_':s];
+const F=(o,s)=>{const p=at(o,s);return p&&{x:p[0],y:p[1],w:p[2]?o.d:o.w,d:p[2]?o.w:o.d}};
+// только «сейчас»: тумба с ТВ, коробки, чемодан
+const TVA={x:3.28,y:.2,w:.68,d:.4}, MESS=[[3.35,1.05,.62,.5],[3.05,1.75,.62,.45],[4.05,1.15,.6,.5],[3.8,1.95,.5,.4],[3.4,2.5,.5,.42],[3.44,3.68,.17,1]];
+const TV=[2.36,2.5],SEE={a:[],n:[[5.35,1.1],[5.5,3],[5.5,3.75]],v:[[5.35,1.1],[5.08,5]],b:[[5.35,1.2],[5.5,4.5]]};
+const RUG={a:[4.2,2.62],n:[3.87,1.68,1],v:[3.5,1.98],b:[4.26,2.075]};
+const CAP={a:'<b>Сейчас.</b> Шкаф закрывает кондиционер, кровать прижата к стене в подъезд, проход занят коробками. Коробки показаны условно, ваша тумбочка на схеме не обозначена.',
+n:'<b>Лучший.</b> Шкаф и два стеллажа закрывают тонкую стену, второй можно докупить позже. Кровать доступна с двух сторон. Пунктир: телевизор видно с дивана и с обеих подушек.',
+v:'<b>Кровать в нише.</b> Шкаф поперёк комнаты, диван за ним. Подходит, если шкаф не пройдёт по высоте в нишу, но шум у изголовья останется.',
+b:'<b>Минимум.</b> Шкаф и диван поменялись местами, всё остальное стоит как сейчас.'};
+/*END*/
+const c=v=>Math.round(v*100);
+function plan(s){
+ const P=ROOM.map(p=>p.map(c).join()).join(' '),bad=s=='a',W=F(IT.ward,s);
+ let h=`<polygon points="${P}" fill="var(--bg)" stroke="var(--ink)" stroke-width="7"/><path d="M341 537H596" stroke="var(--bad)" stroke-width="7"/><text x="468" y="566" text-anchor="middle" style="fill:var(--bad)">тонкая стена, подъезд</text>
+ <path d="M260 0H399" stroke="var(--air)" stroke-width="9"/><path d="M399 0H477" stroke="var(--bg)" stroke-width="9"/>
+ <path d="M477 78A78 78 0 0 1 399 0" fill="none" stroke="var(--soft)" stroke-width="2" stroke-dasharray="5 5"/><path d="M477 0V78" stroke="var(--ink)" stroke-width="4"/>
+ <path d="M213 ${c(ARCH[0])}V${c(ARCH[1])}M${c(HALL[0])} 357H${c(HALL[1])}" stroke="var(--bg)" stroke-width="9"/>
+ <text x="207" y="152" text-anchor="end">арка</text><text x="277" y="386" text-anchor="middle">прихожая</text>
+ <text x="330" y="-14" text-anchor="middle">окно</text><text x="438" y="-14" text-anchor="middle">лоджия</text><text x="542" y="-14" text-anchor="middle" style="fill:var(--air)">кондиционер</text>`;
+ if(!bad){const[x,y,q]=RUG[s],w=q?225:162,d=q?162:225;h+=`<rect x="${c(x)-w/2}" y="${c(y)-d/2}" width="${w}" height="${d}" rx="4" fill="var(--rose)" opacity=".55"/>`}
+ for(const k in IT){const o=IT[k],f=F(o,s),m=k=='ward'||k=='sofa'||k=='bed';if(!f)continue;
+  h+=`<rect x="${c(f.x)}" y="${c(f.y)}" width="${c(f.w)}" height="${c(f.d)}" rx="6" fill="var(--${m?'move':'item'})" stroke="var(--ink)" stroke-width="1.5"${k=='sh2'?' stroke-dasharray="5 4"':''}/>`;
+  if(o.n)h+=`<text x="${c(f.x+f.w/2)}" y="${c(f.y+f.d*(k=='sofa'&&!bad?.9:.5))+6}" text-anchor="middle"${m?' style="fill:#1f1c21"':''}>${o.n}</text>`}
+ if(s=='n')h+=`<text x="535" y="499" text-anchor="middle">стеллажи</text>`;
+ h+=`<text x="${bad?251:s=='n'?252:274}" y="${bad?250:s=='n'?290:259}">${bad?'Консоль':'ТВ'}</text><text x="251" y="322">Зеркало</text><rect x="${c(AC.x)}" y="3" width="${c(AC.w)}" height="16" rx="4" fill="var(--air)"/>`;
+ for(let i=0;i<4;i++){const x=c(AC.x)+12+i*21;
+  h+=bad&&x>531?`<path d="M${x-6} 24l12 12m0 -12l-12 12" stroke="var(--bad)" stroke-width="3" fill="none"/>`:`<path d="M${x} 23q-6 60 -${22+i*6} ${bad?115:140}m-5 -12l5 12l10 -9" stroke="var(--air)" stroke-width="3" fill="none" opacity=".85"/>`}
+ if(bad){h+=`<rect x="${c(TVA.x)}" y="${c(TVA.y)}" width="${c(TVA.w)}" height="${c(TVA.d)}" rx="6" fill="var(--item)" stroke="var(--ink)" stroke-width="1.5"/><text x="${c(TVA.x+TVA.w/2)}" y="${c(TVA.y+TVA.d/2)+6}" text-anchor="middle">ТВ</text>`;
+  for(const[x,y,w,d]of MESS)h+=`<rect x="${c(x)}" y="${c(y)}" width="${c(w)}" height="${c(d)}" fill="#c69a68" stroke="#7a5630" stroke-width="1.5" opacity=".85"/>`}
+ else{h+=`<rect x="222" y="206" width="8" height="87" fill="var(--ink)"/>`;for(const p of SEE[s])h+=`<path d="M${p.map(c)}L${TV.map(c)}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="3 7" fill="none"/>`}
+ const col=['sofa','ward','bed'].map(k=>F(IT[k],s)).map(f=>[f.y,f.y+f.d]).sort((p,q)=>p[0]-q[0]);let y=0;
+ const dim=(p,q)=>{const n=c(q)-c(p);if(n<8)return;h+=`<path d="M608 ${c(p)}h12m-6 0V${c(q)}m-6 0h12" stroke="var(--soft)" stroke-width="1.5" fill="none"/><text x="627" y="${c((p+q)/2)+6}">${n}</text>`};
+ for(const[p,q]of col){dim(y,p);dim(p,q);y=q}
+ const b=F(IT.bed,s);if(s=='v')h+=`<text x="365" y="440" text-anchor="middle">47</text><text x="572" y="440" text-anchor="middle">47</text>`;if(s=='n')h+=`<text x="368" y="415" text-anchor="middle">55</text>`;
+ $('pl').setAttribute('viewBox','165 -36 500 612');$('pl').innerHTML=h;$('cap').innerHTML=CAP[s]}
+plan('n');
+
+$('sw').innerHTML=[['#f6f1ec','Молочный: стены, бельё'],['#cfc3b4','Овсяный: диван, плед'],['#c9a9a5','Пыльная роза: ковёр, постер'],['#c8a57c','Светлое дерево: стол, стеллаж'],['#6f7a5c','Оливковый: плющ, эвкалипт'],['#4b4550','Графит: стена, шторы, шкаф']].map(([a,b],i)=>`<div style="background:${a}${i>3?';color:#fff':''}">${b}</div>`).join('');
+$('z').innerHTML=[
+['Кровать',['Молочное или овсяное бельё вместо синего: кровать теперь в центре, и её видно первой.','Две одинаковые небольшие лампы на тумбочки, даже если сами тумбочки разные.','Над изголовьем снять наклейки-пузыри, прогревая феном, и повесить один крупный светлый постер. Если наклейки хозяйские, сначала спросить.','Спать можно с любой стороны: у дивана 45 см, у шкафа 55 см.']],
+['Ниша со шкафом',['Шкаф слева, рядом ваш стеллаж, а потом и второй такой же: получится сплошная стена хранения.','На стеллаже плющ, книги и закрытые коробки. Теперь он работает: держит вещи и немного глушит подъезд.','Точечный свет в нише станет подсветкой гардероба. На стене есть поворотный регулятор: если он от этих ламп, берите диммируемые.','На шкаф под светильниками ничего не класть, лампы только светодиодные: они греются меньше.','Розетка за шкафом: заранее вывести удлинитель.']],
+['Диван и телевизор',['Тумбочка между диваном и кроватью общая: на ней лампа, колонка и букет с консоли.','На консоли остаётся телевизор, флаконы убрать в её серый ящик, провода в короб под столешницей.','Гном, ёлочка и фонарь: до конца праздников вместе на стеллаже, потом на лоджию.','Плед овсяного цвета на край дивана, подушек хватит двух.']],
+['Окно и рабочий стол',['Без телевизора в комнате станет светлее, а окно снова станет главным видом.','Тёмные шторы подходят, новые не нужны. Правую перевесьте влево: иначе она мешает балконной двери и закрывает край кондиционера.','На столе оставить монитор и одну лампу. Ноутбук и сумку убирать на полку под столом.','Тёплая гирлянда вдоль карниза уместна сейчас и останется уютной после праздников.']],
+['Кухня',['Рисунок на холодильнике активный, поэтому магниты собрать в одну группу или снять.','Микроволновка на холодильнике освобождает столешницу. Проверьте в инструкциях обоих приборов, можно ли так ставить и какие нужны зазоры.','На столешнице оставить поднос с маслом, солью и доской.','Свет на кухне заметно холоднее, чем в комнате. Подберите одну температуру, 2700–3000 К.']],
+['Прихожая и ванная',['Один тёмный коврик во всю ширину двери сделает рыжую плитку спокойнее.','На вешалке держать только верхнюю одежду на каждый день.','В ванной плотная молочная штора с вафельной фактурой и два одинаковых флакона вместо разных бутылок.']]
+].map(([t,l])=>`<div><h3>${t}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('');
+const M=[[['Комплект белья 160 × 200',3500,'молочный или овсяный, без рисунка'],['Две лампы на тумбочки',2000,'маленькие, одинаковые'],['Контейнеры на лоджию, 4 шт.',2000,'пластиковые, с крышками'],['Тёплые лампочки',1500,'2700 К, проверить цоколь и диммер'],['Уплотнитель и щётка на дверь',900,'первое средство от шума']],
+[['Второй стеллаж к тонкой стене',3000,'ширина 60 см, похожий на ваш'],['Постер 50 × 70 с рамой',2000,'над изголовьем'],['Плед на диван',1500,'овсяный'],['Штора и флаконы в ванную',1200,''],['Удлинитель, короб, стяжки',1000,''],['Коврик в прихожую',900,'тёмный, один'],['Гирлянда',500,'тёплый белый']]];
+const f=n=>n.toLocaleString('ru-RU')+' ₽',S=l=>l.reduce((s,x)=>s+x[1],0);
+M.forEach((l,i)=>$('m'+i).innerHTML=l.map(([a,b,d])=>`<li><span>${a}</span><b>${f(b)}</b>${d?`<small>${d}</small>`:''}</li>`).join('')+`<li><b>Итого</b><b>${f(S(l))}</b></li>`);
+$('tot').textContent='≈ '+f(S(M[0])+S(M[1]));
+
+let pick=()=>{};
+for(const x of ST)$('s-'+x).onclick=()=>{for(const y of ST)$('s-'+y).setAttribute('aria-pressed',x==y);plan(x);pick(x)};
+/* 3D */
+const st=$('stage');
+try{
+const T=THREE,R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.outputEncoding=T.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;st.append(R.domElement);
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(34,1,.1,60);sc.background=new T.Color('#bfa5a1');
+const mat=(k,o={})=>{const m=new T.MeshStandardMaterial({color:k,roughness:.9,...o});m.color.convertSRGBToLinear();m.emissive.convertSRGBToLinear();return m};
+const gA=new T.Group,gB=new T.Group,gP=new T.Group,gM={};sc.add(gA,gB);gB.add(gP);
+function box(p,x,y,z,w,d,h,k,r=.02,o){ // x,y план; z высота низа
+ const b=Math.min(r,w/2.1,d/2.1,h/2.1),W=w-2*b,D=d-2*b,s=new T.Shape(),q=b;
+ s.moveTo(-W/2+q,-D/2);s.lineTo(W/2-q,-D/2);s.quadraticCurveTo(W/2,-D/2,W/2,-D/2+q);s.lineTo(W/2,D/2-q);s.quadraticCurveTo(W/2,D/2,W/2-q,D/2);s.lineTo(-W/2+q,D/2);s.quadraticCurveTo(-W/2,D/2,-W/2,D/2-q);s.lineTo(-W/2,-D/2+q);s.quadraticCurveTo(-W/2,-D/2,-W/2+q,-D/2);
+ const g=new T.ExtrudeGeometry(s,{depth:h-2*b,bevelSize:b,bevelThickness:b,bevelSegments:3,curveSegments:4});g.rotateX(-Math.PI/2);
+ const m=new T.Mesh(g,mat(k,o));m.position.set(x+w/2,z+b,y+d/2);m.castShadow=m.receiveShadow=true;p.add(m);return m}
+const cyl=(p,x,y,z,r1,r2,h,k,o)=>{const m=new T.Mesh(new T.CylinderGeometry(r1,r2,h,28),mat(k,o));m.position.set(x,z+h/2,y);m.castShadow=true;p.add(m);return m};
+// пол
+{const s=new T.Shape(ROOM.map(p=>new T.Vector2(p[0],-p[1]))),cv=document.createElement('canvas');cv.width=cv.height=512;const g=cv.getContext('2d');
+ for(let i=0;i<8;i++)for(let j=-1;j<3;j++){g.fillStyle=['#c9b8a4','#c2b09b','#cfbfac','#bcaa96'][(i*3+j*5+8)%4];g.fillRect(i*64,j*256+(i%3)*85,63,255)}
+ const t=new T.CanvasTexture(cv);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(.8,.5);t.encoding=T.sRGBEncoding;
+ const m=new T.Mesh(new T.ShapeGeometry(s),mat('#fff',{map:t}));m.rotation.x=-Math.PI/2;m.receiveShadow=true;sc.add(m)}
+// стены: видны только изнутри
+const H=2.5;
+function wall(a,b,k,holes=[]){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),s=new T.Shape([[0,0],[L,0],[L,H],[0,H]].map(p=>new T.Vector2(...p)));
+ for(const h of holes)s.holes.push(h);const m=new T.Mesh(new T.ShapeGeometry(s,24),mat(k));m.position.set(a[0],0,a[1]);m.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);m.receiveShadow=true;sc.add(m);
+ const e=new T.Mesh(new T.PlaneGeometry(L,.07),mat('#5b5048'));e.position.set(L/2,.035,.006);m.add(e)}
+const hole=(x0,x1,y0,y1,arch)=>{const p=new T.Path();p.moveTo(x0,y0);p.lineTo(x1,y0);p.lineTo(x1,y1);if(arch)p.absarc((x0+x1)/2,y1,(x1-x0)/2,0,Math.PI,false);p.lineTo(x0,y1);p.closePath();return p};
+const [p0,p1,p2,p3,p4,p5]=ROOM,w0='#f1ece7';
+wall(p0,p1,w0,[hole(.47,1.86,.85,2.15),hole(1.86,2.64,.03,2.15)]);wall(p1,p2,w0);wall(p2,p3,'#3f3a44');wall(p3,p4,w0);
+wall(p4,p5,w0,[hole(3.41-HALL[1],3.41-HALL[0],.01,2.05)]);wall(p5,p0,w0,[hole(3.57-ARCH[1],3.57-ARCH[0],.01,1.65,1)]);
+// окно, балкон, кондиционер, батарея
+{const sky=new T.Mesh(new T.PlaneGeometry(3,2.6),new T.MeshBasicMaterial({color:'#dfeaf2'}));sky.position.set(3.7,1.2,-.25);sc.add(sky);
+ for(const x of[2.6,3.27,3.95])box(sc,x,-.06,.85,.05,.05,1.3,'#fff',.005);for(const z of[.85,2.1])box(sc,2.6,-.06,z,1.4,.05,.05,'#fff',.005);
+ box(sc,2.55,-.05,.8,1.45,.2,.04,'#fff',.01);box(sc,2.6,0,.05,1.36,.06,.72,'#ece6df',.01);
+ const L=DOOR.hinge;box(sc,L-.03,.02,.04,.05,.06,2.08,'#fff',.005);box(sc,L-.03,.72,.04,.05,.06,2.08,'#fff',.005);for(const z of[.04,.8,2.04])box(sc,L-.03,.02,z,.05,.76,.08,'#fff',.005);box(sc,L-.02,.06,.1,.02,.68,.7,'#f4f4f4',.004);
+ const gl=new T.Mesh(new T.PlaneGeometry(.68,1.2),mat('#cfe2ee',{transparent:true,opacity:.35,side:T.DoubleSide}));gl.rotation.y=Math.PI/2;gl.position.set(L,1.45,.4);sc.add(gl);
+ box(sc,AC.x,0,2.02,AC.w,.21,.29,'#fff',.03);box(sc,AC.x+.04,.17,2.05,AC.w-.08,.05,.03,'#7d8790',.005);
+ box(sc,RAD.x,RAD.y,.08,RAD.w,RAD.d,.75,'#e9e3dc',.01);
+ const r=new T.Mesh(new T.CylinderGeometry(.018,.018,2.75,12),mat('#3a2d28'));r.rotation.z=Math.PI/2;r.position.set(3.54,2.32,.1);sc.add(r)}
+// подвижная мебель (начало в углу)
+for(const k in IT)sc.add(gM[k]=new T.Group);
+{const s=gM.sofa,k='#b9ab9a';box(s,0,0,.14,.97,1.91,.3,k,.05);box(s,.72,.03,.42,.24,.9,.42,'#b3a594',.09);box(s,.72,.97,.42,.24,.9,.42,'#b3a594',.09);for(const y of[.1,1.75])box(s,.06,y,0,.05,.05,.15,'#aaa',.01);
+ const g=gM.ward,G='#46414b';box(g,.02,0,0,.63,1.3,2.2,'#4a4148',.006);box(g,-.02,-.02,2.2,.67,1.34,.05,'#3b343a',.006);
+ for(const y of[.01,.87])box(g,0,y,.05,.03,.42,2.12,G,.005);box(g,0,.44,.05,.03,.42,2.12,'#f4f1ee',.005);const m=new T.Mesh(new T.PlaneGeometry(.32,2),mat('#b7c6cd',{roughness:.15,metalness:.35}));m.rotation.y=-Math.PI/2;m.position.set(-.006,1.1,.65);g.add(m);
+ for(const y of[.38,.89])box(g,-.035,y,.95,.03,.025,.32,'#1d1a1d',.005);
+ const b=gM.bed;box(b,0,0,.03,1.96,1.6,.3,'#c4b8aa',.03);box(b,1.9,0,.03,.1,1.6,1.02,'#c4b8aa',.04);box(b,.04,.04,.3,1.85,1.52,.22,'#f3f1ef',.05);
+ const wood='#c8a57c',I='#1f1c20';
+ box(gM.desk,0,0,.72,.58,.94,.03,wood,.006);for(const x of[.02,.52])for(const y of[.02,.88])box(gM.desk,x,y,0,.04,.04,.72,I,.005);box(gM.desk,.05,.05,.25,.45,.35,.025,wood,.004);
+ box(gM.desk,.12,.12,.88,.035,.56,.33,'#111013',.006);box(gM.desk,.08,.32,.75,.16,.16,.14,'#111013',.006);
+ cyl(gM.chair,.24,.24,.04,.22,.24,.04,I);cyl(gM.chair,.24,.24,.06,.025,.025,.38,I);box(gM.chair,.02,.02,.43,.44,.44,.07,'#2c292e',.03);box(gM.chair,.41,.03,.55,.05,.42,.5,'#2c292e',.02);
+ box(gM.cons,0,0,.5,.3,.93,.17,'#4a4650',.01);for(const x of[.03,.22])for(const y of[.06,.82])box(gM.cons,x,y,0,.035,.035,.5,wood,.01);
+ {const q=new T.Shape();q.moveTo(-.18,0);q.lineTo(.18,0);q.lineTo(.18,1.2);q.absarc(0,1.2,.18,0,Math.PI,false);q.lineTo(-.18,0);
+  for(const[z,k,sc2,o]of[[0,I,1,{}],[.012,'#c3cdd0',.9,{roughness:.2,metalness:.3}]]){const m=new T.Mesh(new T.ShapeGeometry(q,20),mat(k,{side:T.DoubleSide,...o}));m.rotation.y=Math.PI/2;m.scale.set(sc2,sc2,1);m.position.set(.2+z,.22+(1-sc2)*.7,.2);gM.mirr.add(m)}
+  for(const y of[.01,.37])box(gM.mirr,.02,y,0,.26,.02,.04,I,.004);box(gM.mirr,.02,.02,.1,.26,.36,.015,I,.003)}
+ for(const x of[0,.27])for(const y of[0,.57])box(gM.shelf,x,y,0,.03,.03,1.2,I,.004);for(const z of[.2,.7,1.18])box(gM.shelf,0,0,z,.3,.6,.025,wood,.004);
+ box(gM.shelf,.05,.1,.73,.2,.26,.05,'#e8e4de',.004);box(gM.shelf,.06,.11,.78,.18,.24,.04,'#cfc8bf',.004);
+ for(let i=0;i<16;i++){const l=new T.Mesh(new T.SphereGeometry(.05,8,6),mat(i%2?'#5f7050':'#6f7f5a'));l.scale.set(.9,.7,.9);l.position.set(.24+(i%3)*.03,1.27-(i%8)*.075,.1+((i*7)%5)*.05);l.castShadow=true;gM.shelf.add(l)}}
+// тумбочки, второй стеллаж
+for(const k of['n1','n2']){const o=IT[k];box(gM[k],0,0,0,o.w,o.d,.42,'#37323a',.01);box(gM[k],-.004,.03,.12,.01,o.d-.06,.004,'#8b828c',.001);
+ const l=cyl(gM[k],k=='n1'?.09:o.w/2,k=='n1'?.3:o.d/2,.42,.035,.05,.12,'#d8c8b6'),h=cyl(gM[k],k=='n1'?.09:o.w/2,k=='n1'?.3:o.d/2,.54,.07,.11,.15,'#ffe9c8',{emissive:'#ffcf94',emissiveIntensity:.8});l.userData.dec=h.userData.dec=1}
+{const g=gM.sh2;for(const x of[0,.27])for(const y of[0,.57])box(g,x,y,0,.03,.03,1.2,'#1f1c20',.004);for(const z of[.2,.7,1.18])box(g,0,0,z,.3,.6,.025,'#c8a57c',.004);
+ for(const[y,z,k]of[[.03,.225,'#cdb99c'],[.31,.225,'#cdb99c'],[.03,.725,'#e6dccf'],[.31,.725,'#e6dccf'],[.05,1.205,'#cdb99c']])box(g,.02,y,z,.26,.25,.24,k,.02)}
+// букет и колонка у дивана
+for(const[g,x,y,z,k]of[[gM.shelf,.06,.36,1.21,'!n'],[gM.n1,.2,.2,.42,'n']]){const m=box(g,x,y,z,.17,.17,.26,'#1f1c20',.01);m.userData.dec=k}
+{const g=gM.n1;for(let i=0;i<7;i++){const m=cyl(g,.1+(i-3)*.012,.1,.5,.004,.004,.36,'#5f7050');m.rotation.set((i%3-1)*.28,0,(3-i)*.12);m.userData.dec=1;const f=new T.Mesh(new T.SphereGeometry(i%2?.035:.022,10,8),mat(i%2?'#a8322f':'#6f7f5a'));f.position.set(.1-(3-i)*.034,.86+(i%2)*.03,.1+(i%3-1)*.06);f.userData.dec=1;g.add(f)}
+ cyl(g,.1,.1,.42,.05,.04,.14,'#dfe6e4').userData.dec=1}
+// только «сейчас»
+{box(gA,TVA.x,TVA.y,0,TVA.w,TVA.d,.45,'#2d2930',.01);box(gA,TVA.x-.13,TVA.y+.12,.5,.95,.05,.55,'#111013',.008);
+ MESS.forEach(([x,y,w,d],i)=>box(gA,x,y,0,w,d,[.5,.42,.55,.3,.6,.6][i],i==4?'#4a3029':['#c69a68','#b98c5b'][i%2],.008));
+ box(gA,3.1,1.8,.43,.5,.35,.12,'#2b2a2e',.04);box(gA,5.1,2.0,.45,.6,.55,.22,'#f0eee9',.1);box(gA,5.05,2.6,.45,.55,.5,.2,'#4a3329',.1);box(gA,5.02,3.05,.44,.5,.4,.12,'#5f8fc4',.05);
+ box(gA,3.98,3.79,.5,1.86,1.56,.05,'#3565a8',.02);box(gA,4.4,4,.54,.95,1,.12,'#33406f',.05)}
+// ковёр
+{const cv=document.createElement('canvas');cv.width=160;cv.height=225;const g=cv.getContext('2d');g.fillStyle='#e4dcd8';g.fillRect(0,0,160,225);let s=7;const r=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<420;i++){g.fillStyle=['#b9b3b866','#c9a9a566','#f3eeea88','#9e98a344'][i%4];g.beginPath();g.ellipse(r()*160,r()*225,3+r()*15,2+r()*9,r()*3,0,7);g.fill()}
+ const t=new T.CanvasTexture(cv);t.encoding=T.sRGBEncoding;gM.rug=new T.Mesh(new T.BoxGeometry(1.62,.015,2.25),mat('#fff',{map:t}));gM.rug.receiveShadow=true;sc.add(gM.rug)}
+// декор «после»
+{const S=gM.sofa,add=(p,...a)=>{const m=box(p,...a);m.userData.dec=1;return m},r=add(S,.55,.18,.46,.16,.5,.44,'#efe7dc',.075);r.rotation.z=-.25;const o=add(S,.55,1.25,.46,.16,.5,.44,'#ded3c5',.075);o.rotation.z=-.25;add(S,-.012,1.38,.2,.7,.42,.255,'#efe7dc',.02);
+ const B=gM.bed;add(B,.02,-.02,.33,1.42,1.64,.24,'#f5efe8',.07);add(B,.1,-.035,.36,.5,1.67,.225,'#d8c9b5',.04);for(const y of[.1,.84])add(B,1.42,y,.5,.42,.64,.17,'#fffaf4',.08);
+ box(gB,2.27,2.04,.72,.045,.92,.54,'#111013',.008);for(const y of[2.2,2.74])box(gB,2.2,y,.67,.18,.03,.06,'#111013',.004);
+ 
+ for(const y of[.03,.31])add(gM.shelf,.02,y,.225,.25,.24,.22,'#cdb99c',.02);{const b=add(gM.ward,.655,.05,.12,.015,1.2,1.95,'#d8c9b5',.004);b.userData.dec='v'}
+ // шторы влево, складками
+ const g=new T.PlaneGeometry(.62,2.26,60,1),P=g.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,Math.sin(P.getX(i)*62)*.035);g.computeVertexNormals();
+ const m=new T.Mesh(g,mat('#5a5054',{side:T.DoubleSide}));m.position.set(2.47,1.17,.09);m.castShadow=true;sc.add(m);
+ const m2=m.clone();m2.scale.x=.45;m2.position.x=4.86;gA.add(m2);for(let i=0;i<14;i++){const d=new T.Mesh(new T.SphereGeometry(.022,8,6),new T.MeshBasicMaterial({color:'#ffd58a'}));d.position.set(2.25+i*.2,2.27-Math.abs(Math.sin(i*1.1))*.07,.17);gB.add(d)}
+ // тюль
+ const tl=new T.PlaneGeometry(1.25,2.24,80,1),Q=tl.attributes.position;for(let i=0;i<Q.count;i++)Q.setZ(i,Math.sin(Q.getX(i)*40)*.02);tl.computeVertexNormals();
+ const tu=new T.Mesh(tl,mat('#fff',{side:T.DoubleSide,transparent:true,opacity:.45,depthWrite:false}));tu.position.set(3.35,1.18,.1);sc.add(tu);
+ // постер над диваном
+ gP.position.z=0;box(gP,5.93,.98,1.2,.025,.52,.72,'#c8a57c',.006);box(gP,5.92,1.01,1.23,.02,.46,.66,'#f8f3ee',.004);
+ for(const[y,z,r,k]of[[1.17,1.66,.11,'#c9a9a5'],[1.3,1.48,.13,'#6f7a5c']]){const d=new T.Mesh(new T.CircleGeometry(r,32),mat(k));d.rotation.y=-Math.PI/2;d.position.set(5.917-(k=='#c9a9a5'?0:.001),z,y);gP.add(d)}
+ }
+{for(let i=0;i<18;i++){const d=new T.Mesh(new T.CircleGeometry(.03+(i*7%5)*.012,20),mat('#29262b'));d.rotation.y=-Math.PI/2;d.position.set(5.95,1.2+(i*37%100)/100*.95,1.75+(i*61%100)/100*1);gA.add(d)}}
+// поток воздуха
+const air=(p,x,pts,k)=>{const cu=new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),m=new T.Mesh(new T.TubeGeometry(cu,40,.013,8),new T.MeshBasicMaterial({color:k,transparent:true,opacity:.8}));p.add(m);
+ const e=pts[pts.length-1],q=new T.Mesh(new T.ConeGeometry(.045,.12,14),m.material);q.position.set(...e);const t=cu.getTangent(1);q.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),t);p.add(q)};
+for(let i=0;i<4;i++){const x=AC.x+.1+i*.21;air(gB,x,[[x,2.03,.25],[x-.08,1.95,.8],[x-.25,1.85,1.4],[x-.45,1.72,2]],'#2f8fd0');
+ if(x<5.31)air(gA,x,[[x,2.03,.25],[x-.08,1.95,.7],[x-.2,1.86,1.3]],'#2f8fd0')}
+for(const y of[-1,1]){const m=new T.Mesh(new T.BoxGeometry(.3,.035,.035),new T.MeshBasicMaterial({color:'#d3372c'}));m.position.set(5.6,2.4,.32);m.rotation.z=y*Math.PI/4;gA.add(m)}
+// свет
+const hemi=new T.HemisphereLight('#fff','#c9b6a8',.72);sc.add(hemi);
+const sun=new T.DirectionalLight('#fff',.55);sun.position.set(1.5,6,1);sun.target.position.set(4.2,0,2.8);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;sc.add(sun,sun.target);
+for(const[x,z,y,i,d]of[[3.75,1.05,4.9,.45,2],[5.6,1.3,4,.35,1.8],[4.2,2,4.95,.55,2.4],[5.2,2,4.95,.55,2.4]]){const l=new T.PointLight('#ffc78a',i,d,1.4);l.position.set(x,z,y);gB.add(l)}
+// подписи
+const PZ={},tags=[['Кондиционер',()=>[AC.x+.42,2.45,.1]],['Шкаф',()=>[PZ.ward[0],2.4,PZ.ward[1]]],['Диван',()=>[PZ.sofa[0]-.15,.62,PZ.sofa[1]]],['Кровать',()=>[PZ.bed[0],.7,PZ.bed[1]]],['Телевизор',()=>cur=='a'?[3.6,1.2,.35]:[2.3,1.4,2.5]]].map(([n,p])=>{const e=document.createElement('span');e.className='tag';e.textContent=n;st.append(e);return[e,p]});
+// камера и анимация
+const V=[[-.62,.6],[-2.42,.62]],tg=new T.Vector3(4.15,.85,2.35);let view=1,th=V[1][0],ph=V[1][1],cur='n',ta=null,q=0,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let last=0;function draw(){q=0;const now=performance.now(),ea=1-Math.exp(-Math.min(now-last,400)/110);last=now;const w=st.clientWidth,h=st.clientHeight;if(!w)return;
+ if(ta!=null){const d=ta-th;if(rm||Math.abs(d)<.01){th=ta;ta=null}else{th+=d*ea;go()}}
+ let mv=0;for(const k in gM){const o=k=='rug'?{w:0,d:0}:IT[k],q=k=='rug'?RUG[cur]:at(o,cur),g=gM[k];g.visible=!!q;if(!q){delete PZ[k];continue}
+  const f=k=='rug'?{x:q[0],y:q[1],w:0,d:0}:F(o,cur),G=[f.x+f.w/2,f.y+f.d/2,(q[2]||0)*Math.PI/2],c=PZ[k]||(PZ[k]=G.slice());
+  let m=0;for(let i=0;i<3;i++){const d=G[i]-c[i];if(rm||Math.abs(d)<.004)c[i]=G[i];else{c[i]+=d*ea;m=1}}mv|=m;
+  const C=Math.cos(c[2]),S=Math.sin(c[2]);g.rotation.y=c[2];g.position.set(c[0]-(o.w/2*C+o.d/2*S),k=='rug'?.008:0,c[1]-(-o.w/2*S+o.d/2*C));
+  g.traverse(m=>{const d=m.userData.dec;if(d)m.visible=d=='!n'?cur!='n':d==1?cur!='a':d==cur})}
+ if(mv)go();const bad=cur=='a';gA.visible=bad&&!mv;gB.visible=!bad&&!mv;gP.position.z=cur=='n'?2.13:0;hemi.color.set(bad?'#eef3ff':'#fff3e6');hemi.intensity=bad?.84:.72;
+ const asp=w/h,D=(9.2+view*1.1)*Math.max(1,1.28/asp);cam.aspect=asp;cam.position.set(tg.x+Math.sin(th)*Math.cos(ph)*D,tg.y+Math.sin(ph)*D,tg.z+Math.cos(th)*Math.cos(ph)*D);cam.lookAt(tg);cam.updateProjectionMatrix();R.render(sc,cam);
+ for(const[e,p]of tags){const v=new T.Vector3(...p()).project(cam);e.style.transform=`translate(${(v.x+1)/2*w}px,${(1-v.y)/2*h}px) translate(-50%,-50%)`}}
+function go(){if(!q)last=performance.now(),q=requestAnimationFrame(draw)}
+const ro=new ResizeObserver(()=>{R.setSize(st.clientWidth,st.clientHeight,false);draw()});ro.observe(st);
+const pr=(a,b,i)=>{$(a).setAttribute('aria-pressed',i==0);$(b).setAttribute('aria-pressed',i==1)};
+pick=s=>{cur=s;go()};[0,1].forEach(i=>$('v'+i).onclick=()=>{th=(th%6.2832);ta=V[i][0];ph=V[i][1];view=i;tg.z=i?2.35:2.6;pr('v0','v1',i);go()});
+let dr=null;st.onpointerdown=e=>{dr=e.clientX;ta=null;st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(dr==null)return;th-=(e.clientX-dr)*.007;dr=e.clientX;go()};st.onpointerup=st.onpointercancel=()=>dr=null;
+st.onkeydown=e=>{const d={ArrowLeft:1,ArrowRight:-1}[e.key];if(d){e.preventDefault();ta=null;th+=d*.12;go()}};
+}catch(e){console.error(e);st.style.height='auto';st.style.padding='24px';st.textContent='3D-вид в этом браузере не открылся. Планы «сейчас» и «после» ниже показывают ту же перестановку.'}
+}
+</script></body></html>
